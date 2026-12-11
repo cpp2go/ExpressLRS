@@ -30,6 +30,15 @@
 #define ELRS_WIFI_TX_POWER WIFI_POWER_19_5dBm
 #endif
 
+#if defined(PLATFORM_ESP32) && defined(ELRS_WIFI_TX_POWER_DBM)
+// Only the targets that ask for a dBm limit compile this; it is applied after the interface is
+// up because some front-ends lose the SSID at full power and the limit is only honoured then.
+static void applyWifiPowerLimit()
+{
+    WiFi.setTxPower((wifi_power_t)(ELRS_WIFI_TX_POWER_DBM * 4)); // wifi_power_t is in 0.25dBm steps
+}
+#endif
+
 #include <set>
 #include <StreamString.h>
 
@@ -1191,6 +1200,9 @@ static void HandleWebUpdate()
         #endif
         WiFi.softAPConfig(ipAddress, ipAddress, netMsk);
         WiFi.softAP(wifi_ap_ssid, wifi_ap_password);
+        #if defined(PLATFORM_ESP32) && defined(ELRS_WIFI_TX_POWER_DBM)
+        applyWifiPowerLimit();
+        #endif
         startServices();
         break;
       case WIFI_STA:
@@ -1213,6 +1225,9 @@ static void HandleWebUpdate()
         WiFi.setScanMethod(WIFI_ALL_CHANNEL_SCAN);
         #endif
         WiFi.begin(station_ssid, station_password);
+        #if defined(PLATFORM_ESP32) && defined(ELRS_WIFI_TX_POWER_DBM)
+        applyWifiPowerLimit();
+        #endif
         startServices();
       default:
         break;
