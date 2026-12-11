@@ -82,7 +82,9 @@ def do_upload(elrs_bin_target, pio_target, upload_addr, isstm, env):
             "-F", "data=@%s" % (bootloader_target,), "-F", "flash_address=0x0000"]
 
     upload_port = env.get('UPLOAD_PORT', None)
-    if upload_port is not None:
+    # A global upload_port setting (the serial port used for wired flashing) must not replace
+    # the mDNS name used for WiFi uploads
+    if upload_port is not None and not upload_port.upper().startswith("COM"):
         upload_addr = [upload_port]
 
     returncode = ElrsUploadResult.ErrorGeneral
