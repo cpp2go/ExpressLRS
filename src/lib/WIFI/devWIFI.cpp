@@ -1080,6 +1080,7 @@ static void startServices()
   }
 
   server.on("/", WebUpdateHandleRoot);
+  server.on("/index.html", WebUpdateHandleRoot); // browsers and captive portals ask for the default document by name
   server.on("/elrs.css", WebUpdateSendContent);
   server.on("/mui.js", WebUpdateSendContent);
   server.on("/scan.js", WebUpdateSendContent);
