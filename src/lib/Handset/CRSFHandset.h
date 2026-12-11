@@ -87,6 +87,9 @@ private:
     void alignBufferToSync(uint8_t startIdx);
     bool ProcessPacket();
     bool UARTwdt();
+#if defined(CRSF_USB_CDC)
+    bool USBwdt();
+#endif
     uint32_t autobaud();
     void flush_port_input();
 #endif

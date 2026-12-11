@@ -1273,12 +1273,14 @@ static void setupSerial()
 #endif
   TxBackpack = serialPort;
 
-#if defined(PLATFORM_ESP32_S3) || defined(PLATFORM_ESP32_C3)
+#if defined(PLATFORM_ESP32_S3) || (defined(PLATFORM_ESP32_C3) && !defined(CRSF_USB_CDC))
   Serial.begin(460800);
 #endif
 
 // Setup TxUSB
 #if defined(PLATFORM_ESP32_C3) && defined(CRSF_USB_CDC)
+  // The native USB CDC already carries CRSF (see CRSFHandset), so the USB data port used by
+  // Airport and by the raw MavLink passthrough cannot share it. CRSFHandset owns the port.
   USBSerial.begin();
   TxUSB = new NullStream();
 #elif defined(PLATFORM_ESP32_S3) || defined(PLATFORM_ESP32_C3)

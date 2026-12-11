@@ -15,7 +15,8 @@ Handset *handset;
 
 static void initialize()
 {
-#if defined(PLATFORM_ESP32)
+    // With CRSF on USB CDC there is nothing to auto-detect on the UART pins
+#if defined(PLATFORM_ESP32) && !defined(CRSF_USB_CDC)
     if (GPIO_PIN_RCSIGNAL_RX == GPIO_PIN_RCSIGNAL_TX)
     {
         handset = new AutoDetect();

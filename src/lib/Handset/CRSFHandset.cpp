@@ -433,7 +433,12 @@ void CRSFHandset::handleInput()
 {
     uint8_t *SerialInBuffer = inBuffer.asUint8_t;
 
-#if !defined(CRSF_USB_CDC)
+#if defined(CRSF_USB_CDC)
+    if (USBwdt())
+    {
+        return;
+    }
+#else
     if (UARTwdt())
     {
         return;
@@ -842,5 +847,35 @@ bool CRSFHandset::UARTwdt()
 #endif
     return retval;
 }
+
+#if defined(CRSF_USB_CDC)
+// There is no baud rate to cycle on the native USB CDC link, but the disconnect detection is
+// still required: the host can be unplugged at any time and the TX must stop reporting a
+// connected handset (and, in MavLink mode, stop transmitting) afterwards.
+bool CRSFHandset::USBwdt()
+{
+    uint32_t now = millis();
+    if (now - UARTwdtLastChecked <= UARTwdtInterval)
+    {
+        return false;
+    }
+    UARTwdtLastChecked = now;
+
+    if (controllerConnected && !USBSerial.isConnected())
+    {
+        DBGLN("CRSF USB Disconnected");
+        controllerConnected = false;
+        if (disconnected) disconnected();
+    }
+
+    DBGLN("USB STATS Bad:Good = %u:%u", BadPktsCount, GoodPktsCount);
+    GoodPktsCountResult = GoodPktsCount;
+    BadPktsCountResult = BadPktsCount;
+    BadPktsCount = 0;
+    GoodPktsCount = 0;
+
+    return false;
+}
+#endif
 
 #endif // CRSF_TX_MODULE
