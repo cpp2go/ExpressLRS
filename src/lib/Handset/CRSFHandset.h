@@ -26,6 +26,7 @@ public:
     void handleOutput(int receivedBytes);
 
     static HardwareSerial Port;
+    static Stream *PortStream;
     static Stream *PortSecondary; // A second UART used to mirror telemetry out on the TX, not read from
 
     static uint8_t modelId;         // The model ID as received from the Transmitter

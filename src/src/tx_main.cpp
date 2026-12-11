@@ -26,9 +26,16 @@
 
 #include "MAVLink.h"
 
-#if defined(PLATFORM_ESP32_S3) || defined(PLATFORM_ESP32_C3)
+#if defined(PLATFORM_ESP32_S3)
 #include "USB.h"
 #define USBSerial Serial
+#elif defined(PLATFORM_ESP32_C3)
+#include "USB.h"
+#if defined(CRSF_USB_CDC)
+#include <HWCDC.h>
+#else
+#define USBSerial Serial
+#endif
 #elif defined(PLATFORM_ESP8266)
 #include <user_interface.h>
 #endif
@@ -1271,7 +1278,10 @@ static void setupSerial()
 #endif
 
 // Setup TxUSB
-#if defined(PLATFORM_ESP32_S3) || defined(PLATFORM_ESP32_C3)
+#if defined(PLATFORM_ESP32_C3) && defined(CRSF_USB_CDC)
+  USBSerial.begin();
+  TxUSB = new NullStream();
+#elif defined(PLATFORM_ESP32_S3) || defined(PLATFORM_ESP32_C3)
   USBSerial.begin(firmwareOptions.uart_baud);
   TxUSB = &USBSerial;
 #elif defined(PLATFORM_ESP32)

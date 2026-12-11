@@ -116,6 +116,23 @@ def appendConfiguration(source, target, env):
     target_name = env.get('PIOENV', '').upper()
     device_name = env.get('DEVICE_NAME', None)
     config = env.GetProjectOption('board_config', None)
+    if target_name == 'UNIFIED_OPENX_1_ESP32C3_2400_TX_VIA_UART_USB_CRSF':
+        product_name = 'OpenX-1_TX_2400'
+        lua_name = 'OpenX-1' if device_name is None else device_name
+        config = {'product_name': product_name, 'lua_name': lua_name}
+        defines = json.JSONEncoder().encode(env['OPTIONS_JSON'])
+        with open(str(target[0]), "r+b") as firmware_file:
+            appendToFirmware(
+                firmware_file,
+                product_name,
+                lua_name,
+                defines,
+                config,
+                'targets/OpenX-1_TX_2400.json',
+                None,
+            )
+        return
+
     if 'UNIFIED_' not in target_name and config is None:
         return
 
