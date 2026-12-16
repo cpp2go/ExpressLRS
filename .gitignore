@@ -8,3 +8,8 @@ src/.vscode
 src/data/*.ini
 src/data/*.json
 src/hardware
+!src/hardware/
+src/hardware/*
+!src/hardware/TX/
+src/hardware/TX/*
+!src/hardware/TX/OpenX-1_TX_2400.json

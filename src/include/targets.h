@@ -205,10 +205,18 @@
 #if defined(TARGET_TX)
 #if defined(PLATFORM_ESP32)
 #ifndef GPIO_PIN_DEBUG_RX
+#if defined(PLATFORM_ESP32_C3)
+#define GPIO_PIN_DEBUG_RX       UNDEF_PIN
+#else
 #define GPIO_PIN_DEBUG_RX       3
 #endif
+#endif
 #ifndef GPIO_PIN_DEBUG_TX
+#if defined(PLATFORM_ESP32_C3)
+#define GPIO_PIN_DEBUG_TX       UNDEF_PIN
+#else
 #define GPIO_PIN_DEBUG_TX       1
+#endif
 #endif
 #elif defined(PLATFORM_ESP8266)
 #ifndef GPIO_PIN_DEBUG_RX

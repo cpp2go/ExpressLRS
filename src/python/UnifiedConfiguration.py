@@ -128,7 +128,7 @@ def appendConfiguration(source, target, env):
                 lua_name,
                 defines,
                 config,
-                'targets/OpenX-1_TX_2400.json',
+                'hardware/TX/OpenX-1_TX_2400.json',
                 None,
             )
         return
