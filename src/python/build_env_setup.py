@@ -1,6 +1,7 @@
 Import("env", "projenv")
 import os
 import shutil
+import subprocess
 import stlink
 import UARTupload
 import opentx
@@ -150,6 +151,23 @@ def copyBootApp0bin(source, target, env):
 
 if platform in ['espressif32']:
     env.AddPreAction("$BUILD_DIR/${PROGNAME}.bin", copyBootApp0bin)
+
+def mergeOpenXFirmware(source, target, env):
+    build_dir = os.path.dirname(str(target[0]))
+    esptool = os.path.join(env['PROJECT_DIR'], 'python', 'external', 'esptool', 'esptool.py')
+    subprocess.check_call([
+        env['PYTHONEXE'], esptool,
+        '--chip', 'esp32c3', 'merge_bin',
+        '--flash_mode', 'dio', '--flash_freq', '40m', '--flash_size', '4MB',
+        '-o', os.path.join(build_dir, 'firmware_merged.bin'),
+        '0x0', os.path.join(build_dir, 'bootloader.bin'),
+        '0x8000', os.path.join(build_dir, 'partitions.bin'),
+        '0xe000', os.path.join(build_dir, 'boot_app0.bin'),
+        '0x10000', os.path.join(build_dir, 'firmware.bin'),
+    ])
+
+if target_name == 'UNIFIED_OPENX_1_ESP32C3_2400_TX_VIA_UART_USB_CRSF':
+    env.AddPostAction("$BUILD_DIR/${PROGNAME}.bin", mergeOpenXFirmware)
 
 if platform in ['espressif32', 'espressif8266']:
     if not os.path.exists('hardware'):
