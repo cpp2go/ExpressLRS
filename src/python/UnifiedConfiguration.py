@@ -222,6 +222,22 @@ def appendConfiguration(source, target, env):
 
     defines = json.JSONEncoder().encode(env['OPTIONS_JSON'])
 
+    if target_name.upper() == 'UNIFIED_OPENX_1_ESP32C3_2400_TX_VIA_UART_USB_CRSF':
+        product_name = 'OpenX-1_TX_2400'
+        lua_name = 'OpenX-1' if device_name is None else device_name
+        config = {'product_name': product_name, 'lua_name': lua_name}
+        with open(str(target[0]), "r+b") as firmware_file:
+            appendToFirmware(
+                firmware_file,
+                product_name,
+                lua_name,
+                defines,
+                config,
+                'hardware/TX/OpenX-1_TX_2400.json',
+                None,
+            )
+        return
+
     with open(str(target[0]), "r+b") as firmware_file:
         doConfiguration(firmware_file, defines, config, target_name, device_name, None)
 
