@@ -43,6 +43,16 @@
 #include "devVTXSPI.h"
 #endif
 
+#if defined(PLATFORM_ESP32) && defined(ELRS_WIFI_TX_POWER_DBM)
+static void applyWifiPowerLimit()
+{
+    if (!WiFi.setTxPower((wifi_power_t)(ELRS_WIFI_TX_POWER_DBM * 4)))
+    {
+        ERRLN("Failed to set Wi-Fi transmit power");
+    }
+}
+#endif
+
 #include "WebContent.h"
 
 #include "config.h"
@@ -1307,6 +1317,9 @@ static void HandleWebUpdate()
         #endif
         WiFi.softAPConfig(ipAddress, ipAddress, netMsk);
         WiFi.softAP(wifi_ap_ssid, wifi_ap_password);
+        #if defined(PLATFORM_ESP32) && defined(ELRS_WIFI_TX_POWER_DBM)
+        applyWifiPowerLimit();
+        #endif
         startServices();
         break;
       case WIFI_STA:
@@ -1329,6 +1342,9 @@ static void HandleWebUpdate()
         WiFi.setScanMethod(WIFI_ALL_CHANNEL_SCAN);
         #endif
         WiFi.begin(station_ssid, station_password);
+        #if defined(PLATFORM_ESP32) && defined(ELRS_WIFI_TX_POWER_DBM)
+        applyWifiPowerLimit();
+        #endif
         startServices();
       default:
         break;

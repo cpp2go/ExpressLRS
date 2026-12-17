@@ -21,6 +21,7 @@ class CRSFHandset final : public Handset, public CRSFConnector
 public:
     /////Variables/////
     static HardwareSerial Port;
+    static Stream *PortStream;
 
     static uint32_t GoodPktsCountResult; // need to latch the results
     static uint32_t BadPktsCountResult;  // need to latch the results

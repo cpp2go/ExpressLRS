@@ -11,6 +11,9 @@
 #include <hal/uart_ll.h>
 #include <soc/soc.h>
 #include <soc/uart_reg.h>
+#if defined(CRSF_USB_CDC)
+#include <HWCDC.h>
+#endif
 // UART0 is used since for DupleTX we can connect directly through IO_MUX and not the Matrix
 // for better performance, and on other targets (mostly using pin 13), it always uses Matrix
 HardwareSerial CRSFHandset::Port(0);
@@ -19,6 +22,8 @@ HardwareSerial CRSFHandset::Port(0);
 #elif defined(TARGET_NATIVE)
 HardwareSerial CRSFHandset::Port = Serial;
 #endif
+
+Stream *CRSFHandset::PortStream = &CRSFHandset::Port;
 
 static constexpr int HANDSET_TELEMETRY_FIFO_SIZE = 128; // this is the smallest telemetry FIFO size in ETX with CRSF defined
 
@@ -56,16 +61,23 @@ void CRSFHandset::Begin()
 
     UARTwdtLastChecked = millis() + UARTwdtInterval; // allows a delay before the first time the UARTwdt() function is called
 
+#if defined(CRSF_USB_CDC)
+    halfDuplex = false;
+    PortStream = &USBSerial;
+#else
     halfDuplex = (GPIO_PIN_RCSIGNAL_TX == GPIO_PIN_RCSIGNAL_RX);
+#endif
 
 #if defined(PLATFORM_ESP32)
     portDISABLE_INTERRUPTS();
     UARTinverted = halfDuplex; // on a full UART we will start uninverted checking first
+#if !defined(CRSF_USB_CDC)
     Port.begin(UARTrequestedBaud, SERIAL_8N1,
                      GPIO_PIN_RCSIGNAL_RX, GPIO_PIN_RCSIGNAL_TX,
                      false, 0);
+#endif
     // Arduino defaults every esp32 stream to a 1000ms timeout which is just baffling
-    Port.setTimeout(0);
+    PortStream->setTimeout(0);
     if (halfDuplex)
     {
         duplex_set_RX();
@@ -99,9 +111,9 @@ void CRSFHandset::End()
 void CRSFHandset::flush_port_input()
 {
     // Make sure there is no garbage on the UART at the start
-    while (Port.available())
+    while (PortStream->available())
     {
-        Port.read();
+        PortStream->read();
     }
 }
 
@@ -233,10 +245,12 @@ void CRSFHandset::alignBufferToSync(uint8_t startIdx)
 
 void CRSFHandset::handleInput()
 {
+#if !defined(CRSF_USB_CDC)
     if (UARTwdt())
     {
         return;
     }
+#endif
 
     if (transmitting)
     {
@@ -260,8 +274,8 @@ void CRSFHandset::handleInput()
     }
 
     // Add new data, and then discard bytes until we start with header byte
-    auto toRead = std::min(Port.available(), CRSF_MAX_PACKET_LEN - SerialInPacketPtr);
-    SerialInPacketPtr += Port.readBytes(&inBuffer[SerialInPacketPtr], toRead);
+    auto toRead = std::min(PortStream->available(), CRSF_MAX_PACKET_LEN - SerialInPacketPtr);
+    SerialInPacketPtr += PortStream->readBytes(&inBuffer[SerialInPacketPtr], toRead);
     alignBufferToSync(0);
 
     // Make sure we have at least a packet header and a length byte
@@ -348,7 +362,7 @@ void CRSFHandset::handleOutput(const uint32_t receivedBytes)
             uint8_t writeLength = std::min(packageLengthRemaining, periodBytesRemaining);
 
             // write the packet out, if it's a large package the offset holds the starting position
-            Port.write(CRSFoutBuffer + sendingOffset, writeLength);
+            PortStream->write(CRSFoutBuffer + sendingOffset, writeLength);
             if (PortSecondary)
             {
                 PortSecondary->write(CRSFoutBuffer + sendingOffset, writeLength);

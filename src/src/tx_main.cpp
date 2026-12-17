@@ -1270,7 +1270,10 @@ static void setupSerial()
   BackpackOrLogStrm = serialPort;
 
 // Setup TxUSB
-#if defined(PLATFORM_ESP32_S3)
+#if defined(PLATFORM_ESP32_C3) && defined(CRSF_USB_CDC)
+  USBSerial.begin();
+  TxUSB = new NullStream();
+#elif defined(PLATFORM_ESP32_S3)
   // Because we have ARDUINO_USB_MODE enabled, we use USBSerial as the USB device.
   USBSerial.begin(firmwareOptions.uart_baud);
   TxUSB = &USBSerial;
